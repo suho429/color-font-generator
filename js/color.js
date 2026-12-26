@@ -37,14 +37,18 @@ function hexToRgb(hex) {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 }
 
-function hexToHue(hex) {
-  const [r, g, b] = hexToRgb(hex);
+function hexToHsl(hex) {
+  const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
   const max = Math.max(r, g, b);
-  const delta = max - Math.min(r, g, b);
-  if (delta === 0) return 0;
-  if (max === r) return (60 * ((g - b) / delta) + 360) % 360;
-  if (max === g) return 60 * ((b - r) / delta) + 120;
-  return 60 * ((r - g) / delta) + 240;
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  const l = (max + min) / 2;
+  if (delta === 0) return { h: 0, s: 0, l: l * 100 };
+  let h;
+  if (max === r) h = (60 * ((g - b) / delta) + 360) % 360;
+  else if (max === g) h = 60 * ((b - r) / delta) + 120;
+  else h = 60 * ((r - g) / delta) + 240;
+  return { h, s: (delta / (1 - Math.abs(2 * l - 1))) * 100, l: l * 100 };
 }
 
 function luminance(hex) {
@@ -107,43 +111,72 @@ function chooseDarkMode(locked) {
   return keep ? dark : !dark;
 }
 
-// locked: { bg: "#...", ... } 형태로 잠긴 색만 전달합니다.
-function generatePalette(locked = {}) {
-  const harmony = pickRandom(Object.keys(HARMONIES));
-  const offset = pickRandom(HARMONIES[harmony]);
-  let hue = randomBetween(0, 360);
-  if (locked.primary) hue = hexToHue(locked.primary);
-  else if (locked.accent) hue = hexToHue(locked.accent) - offset;
+// 채도 배율을 되돌려 저장해야, 잠금을 푼 뒤 조정해도 색이 튀지 않습니다.
+function toBaseHsl(hex, saturation) {
+  const { h, s, l } = hexToHsl(hex);
+  return { h, s: saturation > 0 ? s / saturation : s, l };
+}
 
-  const dark = chooseDarkMode(locked);
-  const lockedText = locked.text ? [locked.text] : [];
-  const colors = { ...locked };
+// 새 조합의 재료(역할별 색조·채도·명도)를 무작위로 뽑습니다.
+// 무작위는 여기서만 일어나므로, 이후 미세 조정은 같은 재료로 다시 계산할 수 있습니다.
+// locked: { bg: "#...", ... } 형태로 잠긴 색만 전달합니다. saturation: 1이 기본 배율입니다.
+function createRecipe(locked, saturation) {
+  const offset = pickRandom(pickRandom(Object.values(HARMONIES)));
+  let hue = randomBetween(0, 360);
+  if (locked.primary) hue = hexToHsl(locked.primary).h;
+  else if (locked.accent) hue = hexToHsl(locked.accent).h - offset;
+
   // 배경, 표면, 본문은 한 계열로 보이도록 잠긴 바탕색의 색조를 따릅니다.
   const ground = locked.bg ?? locked.surface;
-  const groundHue = ground ? hexToHue(ground) : hue;
+  const groundHue = ground ? hexToHsl(ground).h : hue;
+  const dark = chooseDarkMode(locked);
+  const roll = (h, s, l) => ({ h, s: randomBetween(...s), l: randomBetween(...l) });
+  const base = {
+    bg: roll(groundHue, [15, 45], dark ? [7, 11] : [94, 97]),
+    surface: roll(groundHue, [12, 30], dark ? [14, 18] : [99, 100]),
+    text: roll(groundHue, [12, 30], dark ? [90, 95] : [10, 17]),
+    primary: roll(hue, [50, 80], dark ? [58, 70] : [34, 50]),
+    accent: roll(hue + offset, [65, 90], [55, 68]),
+  };
+  for (const role of Object.keys(locked)) base[role] = toBaseHsl(locked[role], saturation);
+  return { offset, base };
+}
+
+// 사용자가 고른 주요색에 맞춰, 잠기지 않은 색의 색조만 옮깁니다.
+function recolorRecipe(recipe, primaryHex, locked, saturation) {
+  const primary = toBaseHsl(primaryHex, saturation);
+  // 회색에는 색조가 없으므로 직전 색조를 유지합니다.
+  if (primary.s === 0) primary.h = recipe.base.primary.h;
+  const base = { ...recipe.base, primary };
+  if (!locked.bg && !locked.surface) {
+    for (const role of ["bg", "surface", "text"]) {
+      if (!locked[role]) base[role] = { ...base[role], h: primary.h };
+    }
+  }
+  if (!locked.accent) base.accent = { ...base.accent, h: primary.h + recipe.offset };
+  return { ...recipe, base };
+}
+
+// 재료를 실제 HEX로 바꿉니다. 같은 입력이면 항상 같은 결과가 나옵니다.
+function resolvePalette(recipe, locked, saturation) {
+  const colors = { ...locked };
+  const fit = (role, others, target) => {
+    const { h, s, l } = recipe.base[role];
+    return fitLightness(h, Math.min(100, s * saturation), l, others, target);
+  };
 
   // 배경 → 본문 → 주요색 순으로, 앞에서 정해진 색에 맞춰 다음 색을 정합니다.
-  colors.bg ??= fitLightness(
-    groundHue, randomBetween(15, 45), dark ? randomBetween(7, 11) : randomBetween(94, 97),
-    lockedText, TEXT_CONTRAST
-  );
-  colors.surface ??= fitLightness(
-    groundHue, randomBetween(12, 30), dark ? randomBetween(14, 18) : randomBetween(99, 100),
-    lockedText, TEXT_CONTRAST
-  );
+  const lockedText = locked.text ? [locked.text] : [];
+  colors.bg ??= fit("bg", lockedText, TEXT_CONTRAST);
+  colors.surface ??= fit("surface", lockedText, TEXT_CONTRAST);
   const grounds = [colors.bg, colors.surface];
-  colors.text ??= fitLightness(
-    groundHue, randomBetween(12, 30), dark ? randomBetween(90, 95) : randomBetween(10, 17),
-    grounds, TEXT_CONTRAST
-  );
-  colors.primary ??= fitLightness(
-    hue, randomBetween(50, 80), dark ? randomBetween(58, 70) : randomBetween(34, 50),
-    grounds, PRIMARY_CONTRAST
-  );
-  colors.accent ??= fitLightness(
-    hue + offset, randomBetween(65, 90), randomBetween(55, 68),
-    grounds, ACCENT_CONTRAST
-  );
+  colors.text ??= fit("text", grounds, TEXT_CONTRAST);
+  colors.primary ??= fit("primary", grounds, PRIMARY_CONTRAST);
+  colors.accent ??= fit("accent", grounds, ACCENT_CONTRAST);
 
-  return { colors, harmony, warning: minContrast(colors.text, grounds) < TEXT_CONTRAST };
+  return {
+    colors,
+    lowTextContrast: minContrast(colors.text, grounds) < TEXT_CONTRAST,
+    lowPrimaryContrast: minContrast(colors.primary, grounds) < PRIMARY_CONTRAST,
+  };
 }

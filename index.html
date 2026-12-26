@@ -25,6 +25,16 @@
         <h2>색상</h2>
         <ul class="rows" id="color-rows"></ul>
         <p class="warning" id="warning" role="status"></p>
+        <p class="contrast-summary" id="contrast-summary" aria-live="polite"></p>
+        <h2>미세 조정</h2>
+        <div class="adjust">
+          <label for="primary-picker">주요색</label>
+          <input type="color" id="primary-picker" aria-describedby="picker-help">
+          <label for="saturation">채도</label>
+          <input type="range" id="saturation" min="0" max="150" step="5" value="100" autocomplete="off">
+          <span class="row-value is-code" id="saturation-value"></span>
+        </div>
+        <p class="help" id="picker-help">주요색을 고르면 그 색이 잠기고, 잠기지 않은 색이 함께 맞춰집니다.</p>
         <h2>글꼴</h2>
         <ul class="rows" id="font-rows"></ul>
       </div>
@@ -34,45 +44,119 @@
     </section>
 
     <!-- 예시 화면이므로 메뉴와 버튼은 초점을 받지 않는 요소로 만듭니다. -->
-    <section class="preview" id="preview" aria-label="실시간 미리보기" tabindex="0">
-      <div class="site">
-        <div class="site-nav">
-          <span class="site-logo">느린오븐</span>
-          <span class="site-menu"><span>빵</span><span>수업</span><span>오시는 길</span></span>
+    <div class="stage">
+      <div class="view-switch" role="group" aria-label="미리보기 종류">
+        <button type="button" data-show="site" aria-pressed="true">웹사이트</button>
+        <button type="button" data-show="combos" aria-pressed="false">색상 조합</button>
+        <button type="button" data-show="app" aria-pressed="false">앱 화면</button>
+      </div>
+      <section class="preview" id="preview" aria-label="실시간 미리보기" tabindex="0">
+        <div class="site" data-view="site">
+          <div class="site-nav">
+            <span class="site-logo">느린오븐</span>
+            <span class="site-menu"><span>빵</span><span>수업</span><span>오시는 길</span></span>
+          </div>
+
+          <div class="hero">
+            <div>
+              <span class="badge">이번 주 새 메뉴</span>
+              <h2>천천히 구운 빵이 오래 맛있습니다</h2>
+              <p>열여덟 시간 숙성한 반죽을 매일 아침 여섯 시에 굽습니다. 밀가루와 물, 소금만으로 만든 담백한 식사빵을 만나 보세요.</p>
+              <div class="site-actions">
+                <span class="site-button site-button-primary">예약하기</span>
+                <span class="site-button site-button-outline">메뉴 보기</span>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="cards">
+            <article class="card">
+              <h3>통밀 캄파뉴</h3>
+              <p>겉은 바삭하고 속은 촉촉합니다. 수프와 함께 드시면 좋습니다.</p>
+              <strong>8,500원</strong>
+            </article>
+            <article class="card">
+              <h3>무화과 호밀빵</h3>
+              <p>반건조 무화과를 듬뿍 넣어 씹을수록 은은하게 답니다.</p>
+              <strong>9,000원</strong>
+            </article>
+            <article class="card">
+              <h3>주말 빵 수업</h3>
+              <p>처음 굽는 분도 두 시간이면 나만의 빵을 완성합니다.</p>
+              <strong>45,000원</strong>
+            </article>
+          </div>
         </div>
 
-        <div class="hero">
-          <div>
-            <span class="badge">이번 주 새 메뉴</span>
-            <h2>천천히 구운 빵이 오래 맛있습니다</h2>
-            <p>열여덟 시간 숙성한 반죽을 매일 아침 여섯 시에 굽습니다. 밀가루와 물, 소금만으로 만든 담백한 식사빵을 만나 보세요.</p>
-            <div class="site-actions">
-              <span class="site-button site-button-primary">예약하기</span>
-              <span class="site-button site-button-outline">메뉴 보기</span>
+        <div class="site" data-view="combos" hidden>
+          <h2 class="view-title">색마다 얹어 본 제목, 본문, 버튼</h2>
+          <div class="combos">
+            <article class="combo combo-bg">
+              <span class="combo-label">배경 · <span data-contrast="bg"></span></span>
+              <h3>매일 아침 여섯 시, 첫 빵이 나옵니다</h3>
+              <p>가장 넓게 쓰이는 바탕입니다. 긴 글을 편하게 읽을 수 있는지 살펴보세요.</p>
+              <span class="site-button combo-button">주요 버튼</span>
+            </article>
+            <article class="combo combo-surface">
+              <span class="combo-label">표면 · <span data-contrast="surface"></span></span>
+              <h3>오늘 구운 빵만 진열합니다</h3>
+              <p>카드나 입력창처럼 배경 위에 한 겹 올라오는 영역입니다.</p>
+              <span class="site-button combo-button">강조 버튼</span>
+            </article>
+            <article class="combo combo-primary">
+              <span class="combo-label">주요색 · <span data-contrast="primary"></span></span>
+              <h3>단골에게 먼저 알려 드립니다</h3>
+              <p>배너나 핵심 버튼처럼 시선을 모으는 곳에 어울립니다.</p>
+              <span class="site-button combo-button">소식 받기</span>
+            </article>
+            <article class="combo combo-accent">
+              <span class="combo-label">강조색 · <span data-contrast="accent"></span></span>
+              <h3>이번 주말까지 무료 배송</h3>
+              <p>할인이나 새 소식처럼 짧고 눈에 띄어야 할 내용에 씁니다.</p>
+              <span class="site-button combo-button">혜택 보기</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="site" data-view="app" hidden>
+          <div class="app-head">
+            <div>
+              <h2 class="view-title">오늘의 매장</h2>
+              <p>토요일은 예약이 가장 많은 날입니다.</p>
+            </div>
+            <span class="site-button site-button-primary">예약 추가</span>
+          </div>
+          <div class="stats">
+            <div class="stat stat-primary"><span>오늘 예약</span><strong>72건</strong><span>어제보다 16건 많음</span></div>
+            <div class="stat"><span>예상 매출</span><strong>684,000원</strong><span>이번 주 최고</span></div>
+            <div class="stat"><span>남은 빵</span><strong>38개</strong><span>캄파뉴 12개 포함</span></div>
+          </div>
+          <div class="app-grid">
+            <div class="card">
+              <h3>요일별 예약</h3>
+              <ul class="bars">
+                <li><span>32</span><i style="height: 64px"></i><span>월</span></li>
+                <li><span>28</span><i style="height: 56px"></i><span>화</span></li>
+                <li><span>41</span><i style="height: 82px"></i><span>수</span></li>
+                <li><span>38</span><i style="height: 76px"></i><span>목</span></li>
+                <li><span>56</span><i style="height: 112px"></i><span>금</span></li>
+                <li class="is-today"><span>72</span><i style="height: 144px"></i><span>토</span></li>
+                <li><span>64</span><i style="height: 128px"></i><span>일</span></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>다음 예약</h3>
+              <ul class="orders">
+                <li><span><b>통밀 캄파뉴 2개</b><span>오전 10:30 방문</span></span><span class="tag tag-primary">준비 완료</span></li>
+                <li><span><b>무화과 호밀빵 1개</b><span>오전 11:00 방문</span></span><span class="tag tag-accent">굽는 중</span></li>
+                <li><span><b>주말 빵 수업 2명</b><span>오후 2:00 시작</span></span><span class="tag tag-outline">예약 확정</span></li>
+              </ul>
             </div>
           </div>
-          <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
-
-        <div class="cards">
-          <article class="card">
-            <h3>통밀 캄파뉴</h3>
-            <p>겉은 바삭하고 속은 촉촉합니다. 수프와 함께 드시면 좋습니다.</p>
-            <strong>8,500원</strong>
-          </article>
-          <article class="card">
-            <h3>무화과 호밀빵</h3>
-            <p>반건조 무화과를 듬뿍 넣어 씹을수록 은은하게 답니다.</p>
-            <strong>9,000원</strong>
-          </article>
-          <article class="card">
-            <h3>주말 빵 수업</h3>
-            <p>처음 굽는 분도 두 시간이면 나만의 빵을 완성합니다.</p>
-            <strong>45,000원</strong>
-          </article>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <p class="toast" id="toast" role="status"></p>
