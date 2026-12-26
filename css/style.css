@@ -1,0 +1,228 @@
+/* 앱 UI 색은 --ui-*, 생성된 색은 #preview 안의 --color-*로 분리합니다. */
+:root {
+  --ui-bg: #FAFAFA;
+  --ui-panel: #FFFFFF;
+  --ui-border: #E4E4E7;
+  --ui-text: #18181B;
+  --ui-muted: #71717A;
+  --ui-locked: #EDEDF0;
+  --ui-font: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --ui-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul { margin: 0; padding: 0; }
+
+body {
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font: 400 15px/1.5 var(--ui-font);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
+
+/* 앱 틀 */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 24px;
+  background: var(--ui-panel);
+  border-bottom: 1px solid var(--ui-border);
+}
+.topbar h1 { font-size: 20px; font-weight: 600; }
+
+.button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ui-text);
+  color: #FFFFFF;
+  font-weight: 500;
+}
+.button:hover { background: #3F3F46; }
+.button-large { width: 100%; min-height: 48px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  height: calc(100vh - 64px);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ui-panel);
+  border-right: 1px solid var(--ui-border);
+}
+.panel-body { flex: 1; overflow-y: auto; padding: 24px 16px; }
+.panel h2 { margin: 0 8px 8px; font-size: 20px; font-weight: 600; }
+.panel .rows + .warning + h2 { margin-top: 24px; }
+.generate-bar { padding: 16px; border-top: 1px solid var(--ui-border); }
+
+.rows { list-style: none; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: 4px;
+  padding: 4px 4px 4px 8px;
+  border-radius: 8px;
+}
+.row.is-locked { background: var(--ui-locked); }
+.swatch {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+.row-label { flex: none; width: 48px; color: var(--ui-muted); }
+.row.is-locked .row-label { color: var(--ui-text); }
+.row-value { flex: 1; min-width: 0; }
+.row-value.is-code { font-family: var(--ui-mono); font-size: 13px; }
+
+.lock {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-muted);
+}
+.lock:hover { background: var(--ui-border); color: var(--ui-text); }
+.lock[aria-pressed="true"] { color: var(--ui-text); }
+.lock svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.lock .shackle-closed, .lock[aria-pressed="true"] .shackle-open { display: none; }
+.lock[aria-pressed="true"] .shackle-closed { display: inline; }
+.lock[aria-pressed="true"] rect { fill: currentColor; }
+
+.warning:not(:empty) {
+  margin: 8px;
+  padding: 12px;
+  border: 1px solid var(--ui-text);
+  border-radius: 8px;
+}
+
+.toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  z-index: 2;
+  max-width: calc(100vw - 32px);
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--ui-text);
+  color: #FFFFFF;
+  transform: translateX(-50%);
+}
+.toast:empty { display: none; }
+
+/* 미리보기: 본문에는 --color-text만 쓰고, 주요색·강조색은 면으로만 씁니다. */
+.preview {
+  overflow-y: auto;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.preview:focus-visible { outline-offset: -4px; }
+.preview, .card, .badge, .site-button, .hero-art, .hero-art i {
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.site { max-width: 1120px; margin: 0 auto; padding: 32px 48px 64px; }
+.site h2, .site h3, .site-logo {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+}
+.site-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.site-logo { font-size: 24px; }
+.site-menu { display: flex; gap: 24px; }
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 48px;
+  align-items: center;
+  padding: 64px 0;
+}
+.hero h2 { margin: 16px 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.25; text-wrap: balance; }
+.hero p { max-width: 34em; }
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--on-accent);
+  font-size: 14px;
+}
+.site-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.site-button { padding: 10px 24px; border: 1px solid transparent; border-radius: 8px; }
+.site-button-primary { background: var(--color-primary); color: var(--on-primary); }
+.site-button-outline { border-color: var(--color-text); }
+
+/* 식빵 모양 세 개로 주요색, 강조색, 표면색을 넓은 면에서 보여줍니다. */
+.hero-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5%;
+  height: 320px;
+  padding: 0 8%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-primary);
+}
+.hero-art i { flex: 1; border-radius: 999px 999px 0 0; background: var(--color-accent); }
+.hero-art i:nth-child(1) { height: 52%; background: var(--color-surface); }
+.hero-art i:nth-child(2) { height: 78%; }
+.hero-art i:nth-child(3) { height: 38%; background: var(--color-bg); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; }
+.card {
+  padding: 24px;
+  border: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.card h3 { font-size: 22px; line-height: 1.35; }
+.card p { margin: 8px 0 16px; }
+.card strong { font-weight: 400; }
+
+@media (max-width: 767px) {
+  .topbar { padding: 0 16px; }
+  .layout { display: flex; flex-direction: column; height: auto; }
+  .preview { order: -1; overflow: visible; }
+  .panel { border-right: 0; border-top: 1px solid var(--ui-border); }
+  /* 하단 고정 버튼이 마지막 항목을 가리지 않도록 비워 둡니다. */
+  .panel-body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .generate-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    background: var(--ui-panel);
+  }
+  .site { padding: 24px 16px 32px; }
+  .site-menu { gap: 16px; }
+  .hero { gap: 32px; padding: 32px 0; }
+  .hero-art { height: 160px; }
+  /* 잠금 목록까지의 거리를 줄이려고 카드는 하나만 보여줍니다. */
+  .card:not(:first-child) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

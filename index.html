@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Palette Font Kit</title>
+  <meta name="description" content="어울리는 색상 팔레트와 한글 글꼴 조합을 무작위로 만들고 CSS로 복사하세요.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/fonts.js" defer></script>
+  <script src="js/color.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Palette Font Kit</h1>
+    <button type="button" class="button" id="copy">CSS 복사</button>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-label="조합 설정">
+      <div class="panel-body">
+        <h2>색상</h2>
+        <ul class="rows" id="color-rows"></ul>
+        <p class="warning" id="warning" role="status"></p>
+        <h2>글꼴</h2>
+        <ul class="rows" id="font-rows"></ul>
+      </div>
+      <div class="generate-bar">
+        <button type="button" class="button button-large" id="generate">새로 생성</button>
+      </div>
+    </section>
+
+    <!-- 예시 화면이므로 메뉴와 버튼은 초점을 받지 않는 요소로 만듭니다. -->
+    <section class="preview" id="preview" aria-label="실시간 미리보기" tabindex="0">
+      <div class="site">
+        <div class="site-nav">
+          <span class="site-logo">느린오븐</span>
+          <span class="site-menu"><span>빵</span><span>수업</span><span>오시는 길</span></span>
+        </div>
+
+        <div class="hero">
+          <div>
+            <span class="badge">이번 주 새 메뉴</span>
+            <h2>천천히 구운 빵이 오래 맛있습니다</h2>
+            <p>열여덟 시간 숙성한 반죽을 매일 아침 여섯 시에 굽습니다. 밀가루와 물, 소금만으로 만든 담백한 식사빵을 만나 보세요.</p>
+            <div class="site-actions">
+              <span class="site-button site-button-primary">예약하기</span>
+              <span class="site-button site-button-outline">메뉴 보기</span>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <h3>통밀 캄파뉴</h3>
+            <p>겉은 바삭하고 속은 촉촉합니다. 수프와 함께 드시면 좋습니다.</p>
+            <strong>8,500원</strong>
+          </article>
+          <article class="card">
+            <h3>무화과 호밀빵</h3>
+            <p>반건조 무화과를 듬뿍 넣어 씹을수록 은은하게 답니다.</p>
+            <strong>9,000원</strong>
+          </article>
+          <article class="card">
+            <h3>주말 빵 수업</h3>
+            <p>처음 굽는 분도 두 시간이면 나만의 빵을 완성합니다.</p>
+            <strong>45,000원</strong>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="toast" id="toast" role="status"></p>
+</body>
+</html>
